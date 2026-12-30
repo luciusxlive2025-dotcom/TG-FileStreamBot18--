@@ -23,9 +23,20 @@ func (e *allRoutes) LoadHome(r *Route) {
 	log = e.log.Named("Stream")
 	defer log.Info("Loaded stream route")
 	r.Engine.GET("/stream/:messageID", getStreamRoute)
+	r.Engine.OPTIONS("/stream/:messageID", func(ctx *gin.Context) {
+		ctx.Header("Access-Control-Allow-Origin", "*")
+		ctx.Header("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+		ctx.Header("Access-Control-Allow-Headers", "Range, Content-Type")
+		ctx.Status(http.StatusNoContent)
+	})
 }
 
 func getStreamRoute(ctx *gin.Context) {
+	ctx.Header("Access-Control-Allow-Origin", "*")
+	ctx.Header("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+	ctx.Header("Access-Control-Allow-Headers", "Range, Content-Type")
+	ctx.Header("Access-Control-Expose-Headers", "Content-Range, Content-Length, Accept-Ranges")
+
 	w := ctx.Writer
 	r := ctx.Request
 

@@ -42,11 +42,16 @@ func supportedMediaFilter(m *types.Message) (bool, error) {
 
 func sendLink(ctx *ext.Context, u *ext.Update) error {
 	chatId := u.EffectiveChat().GetID()
-	peerChatId := ctx.PeerStorage.GetPeerById(chatId)
-	if peerChatId.Type != int(storage.TypeUser) {
+	if chatId == config.ValueOf.LogChannelID {
 		return dispatcher.EndGroups
 	}
-	if len(config.ValueOf.AllowedUsers) != 0 && !utils.Contains(config.ValueOf.AllowedUsers, chatId) {
+	peerChatId := ctx.PeerStorage.GetPeerById(chatId)
+	isUser := peerChatId.Type == int(storage.TypeUser)
+	isChannel := peerChatId.Type == int(storage.TypeChannel)
+	if !isUser && !isChannel {
+		return dispatcher.EndGroups
+	}
+	if isUser && len(config.ValueOf.AllowedUsers) != 0 && !utils.Contains(config.ValueOf.AllowedUsers, chatId) {
 		ctx.Reply(u, ext.ReplyTextString("You are not allowed to use this bot."), nil)
 		return dispatcher.EndGroups
 	}

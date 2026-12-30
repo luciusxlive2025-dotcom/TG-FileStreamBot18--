@@ -9,5 +9,6 @@ FROM alpine:3.21
 RUN apk add --no-cache ca-certificates && mkdir -p /app/sessions && chmod -R 777 /app
 WORKDIR /app
 COPY --from=builder /app/fsb /app/fsb
+RUN ln -s /app/fsb /usr/local/bin/fsb
 EXPOSE 7860
 ENTRYPOINT ["/app/fsb", "run"]

@@ -5,7 +5,9 @@ WORKDIR /app
 COPY . .
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -o /app/fsb -ldflags="-w -s" ./cmd/fsb
 
-FROM scratch
+FROM alpine:3.21
+RUN apk add --no-cache ca-certificates && mkdir -p /app/sessions && chmod -R 777 /app
+WORKDIR /app
 COPY --from=builder /app/fsb /app/fsb
-EXPOSE ${PORT}
+EXPOSE 7860
 ENTRYPOINT ["/app/fsb", "run"]
